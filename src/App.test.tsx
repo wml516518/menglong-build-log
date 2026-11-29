@@ -108,6 +108,31 @@ describe('App', () => {
     expect(document.documentElement.lang).toBe('en');
   });
 
+  it.each(['en', 'zh'])('links the %s requirement review card to the actual demo', (language) => {
+    localStorage.setItem('portfolio-language', language);
+    render(<App />);
+
+    const card = screen.getByRole('heading', { level: 3, name: /^Requirement Review Agent/ })
+      .closest('article')!;
+    expect(within(card).getByRole('link', { name: 'Live' }))
+      .toHaveAttribute('href', 'https://requirement-review.onrender.com/');
+    expect(within(card).getByRole('link', { name: 'GitHub' }))
+      .toHaveAttribute('href', 'https://github.com/wml516518/requirement-review-agent');
+  });
+
+  it.each(['en', 'zh'])('links the %s knowledgeops card to its same-origin demo', (language) => {
+    localStorage.setItem('portfolio-language', language);
+    render(<App />);
+
+    const projectSection = document.getElementById('projects')!;
+    const heading = within(projectSection).getByRole('heading', { level: 3, name: /^KnowledgeOps RAG/ });
+    const card = heading.closest('article')!;
+    expect(within(card).getByRole('link', { name: 'Live' }))
+      .toHaveAttribute('href', '/apps/knowledgeops-rag/');
+    expect(within(card).getByRole('link', { name: 'GitHub' }))
+      .toHaveAttribute('href', 'https://github.com/wml516518/knowledgeops-rag');
+  });
+
   it('features Weekend Merge in the bilingual project and resume sections', async () => {
     const user = userEvent.setup();
     render(<App />);

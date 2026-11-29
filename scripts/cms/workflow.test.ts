@@ -16,7 +16,9 @@ it('keeps ordinary CI secret-free and validates content before tests', () => {
     'npm run content:check-generated',
     'npm test',
     'npm run build:sites',
-    'python3 -m unittest discover -s tests/deploy'
+    'python3 -m unittest discover -s tests/deploy',
+    expect.stringContaining('pytest -q'),
+    expect.stringContaining('npm run build')
   ]);
   expect(JSON.stringify(ci)).not.toContain('secrets.');
 });

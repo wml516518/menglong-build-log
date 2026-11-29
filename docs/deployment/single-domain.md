@@ -9,6 +9,7 @@
 | 个人主页、Build Log、AI Chat | `/`、`/#/build-log`、`/playground/` | `npm run build` | `dist/` | `/srv/portfolio/static/home/current/` |
 | 历史星河 | `/apps/history-galaxy/` | `npm run build:history` | `dist-history/` | `/srv/portfolio/static/history/current/` |
 | LOL RAG（独立仓库） | `/apps/lol-rag/` | 在 frontend 执行 `npm run build:self-host` | `frontend/dist/` | `/srv/portfolio/static/lol-rag/current/` |
+| KnowledgeOps RAG（独立仓库） | `/apps/knowledgeops-rag/` | 在 frontend 执行 `npm run build` | `frontend/dist/` | `/srv/portfolio/static/knowledgeops-rag/current/` |
 | StockAI（独立仓库） | `/apps/stockai/` | `VITE_BASE_PATH=/apps/stockai/ npm run build` | `frontend/dist/` | Docker Compose，`127.0.0.1:18081` |
 | Weekend Merge | `https://weekendmerge.ailoong.net.cn` | 沿用现状 | 沿用现状 | 不变 |
 
@@ -18,7 +19,7 @@ StockAI 由 `wml516518/StockAI` 的 CI/CD 独立构建并以 Docker Compose 运�
 主页 Nginx 只负责把 `/apps/stockai/` 反向代理到 `http://127.0.0.1:18081/`，
 不把它的前端产物放进 `/srv/portfolio/static`。
 
-AI Chat 前端复用中文预设、参数与 SSE 交互，集成在主页 `/playground/`，不会在首页加载聊天页面。后端复用原 AIChatPlayground FastAPI；模型 API key 继续只放后端环境文件。KnowledgeOps 的仓库、开发日志和简历中的实际经历不删除，仅撤下主要在线项目卡片。
+AI Chat 前端复用中文预设、参数与 SSE 交互，集成在主页 `/playground/`，不会在首页加载聊天页面。后端复用原 AIChatPlayground FastAPI；模型 API key 继续只放后端环境文件。KnowledgeOps 的仓库、开发日志和简历中的实际经历不删除，前端已集成到 `/apps/knowledgeops-rag/`，同源 API 由 Nginx 反向代理到 Render。
 
 ## 首次服务器准备
 
@@ -32,9 +33,10 @@ AI Chat 前端复用中文预设、参数与 SSE 交互，集成在主页 `/play
 python3 activate-release.py home first-home /absolute/path/to/home-build --root /srv/portfolio/static
 python3 activate-release.py history first-history /absolute/path/to/history-build --root /srv/portfolio/static
 python3 activate-release.py lol-rag first-lol /absolute/path/to/lol-build --root /srv/portfolio/static
+python3 activate-release.py knowledgeops-rag first-knowledgeops-rag /absolute/path/to/knowledgeops-build --root /srv/portfolio/static
 ```
 
-只允许 app 为 home/history/lol-rag。每次发布写入 `<app>/releases/<release>`，验证入口后原子切换 `<app>/current`，不会删除其他应用。旧 assets 保留供已打开页面加载懒加载模块。旧版本和 incoming 会占用磁盘，应在完成验证后按自己的保留周期清理，切勿删除当前链接所指目录。
+只允许 app 为 home/history/lol-rag/knowledgeops-rag。每次发布写入 `<app>/releases/<release>`，验证入口后原子切换 `<app>/current`，不会删除其他应用。旧 assets 保留供已打开页面加载懒加载模块。旧版本和 incoming 会占用磁盘，应在完成验证后按自己的保留周期清理，切勿删除当前链接所指目录。
 
 回滚只需将某个应用的 current 链接原子切换到它自己的旧 releases 目录。其他站点保持原状；发布脚本不会自动回滚后端数据库或模型配置。
 
@@ -46,6 +48,7 @@ Nginx 的 `routes.conf` 默认映射：
 - `/api/ai-chat/api/chat` → `http://127.0.0.1:8001/api/chat`，关闭代理缓冲以保留 SSE。
 - `/apps/lol-rag/api/health` → `http://127.0.0.1:8002/api/health`
 - `/apps/lol-rag/api/chat` → `http://127.0.0.1:8002/api/chat`
+- `/apps/knowledgeops-rag/api/` → `https://knowledgeops-rag-api.onrender.com/api/`
 
 复用两个项目原有的 FastAPI 与环境变量。在对应项目配置 Python 虚拟环境和依赖，然后以 systemd 或现有进程管理方式运行：
 
@@ -66,7 +69,7 @@ uvicorn app.main:app --host 127.0.0.1 --port 8002
 
 当前 `wml.ailoong.net.cn` 使用 Cloudflare Tunnel `portfolio-wml`，云端 Public Hostname 指向源站 `https://localhost:443`，因此无需为大陆源站添加不可达的 A/AAAA 记录。Nginx 使用 Cloudflare Origin 证书，代理模式为 Full (strict)。Tunnel 解决访问路径，不替代 ICP 备案；完全合规仍应补齐备案。
 
-Cloudflare 缓存规则必须绕过 `/api/` 和 `/apps/lol-rag/api/`，不要为整个域名配置无差别 Cache Everything。即使关闭 Cloudflare 代理，同一路径结构也能正常工作。
+Cloudflare 缓存规则必须绕过 `/api/`、`/apps/lol-rag/api/` 和 `/apps/knowledgeops-rag/api/`，不要为整个域名配置无差别 Cache Everything。即使关闭 Cloudflare 代理，同一路径结构也能正常工作。
 
 ## GitHub Actions 发布
 

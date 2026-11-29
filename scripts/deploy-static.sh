@@ -2,7 +2,7 @@ set -euo pipefail
 
 app="${1:?app required}"
 source_dir="${2:?build directory required}"
-case "$app" in home|history|lol-rag) ;; *) echo 'Unknown app' >&2; exit 1 ;; esac
+case "$app" in home|history|lol-rag|knowledgeops-rag) ;; *) echo 'Unknown app' >&2; exit 1 ;; esac
 : "${DEPLOY_HOST:?}" "${DEPLOY_USER:?}" "${DEPLOY_ROOT:?}" "${DEPLOY_KNOWN_HOSTS:?}"
 deploy_port="${DEPLOY_PORT:-22}"
 [[ "$DEPLOY_HOST" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ ]]

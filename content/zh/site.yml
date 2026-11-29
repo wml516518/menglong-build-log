@@ -95,7 +95,7 @@ projects:
         - 普通页优先转 Markdown，关键流程图和表格才限量发截图；模型必须核对节点、条件分支、泳道和异常路径，减少截图被当成唯一事实的风险。
         - 后端视觉插件不可用时回退到浏览器启发式算法；模型不可用时切换到本地规则评审，并在页面和报告中标明降级模式。
     githubUrl: https://github.com/wml516518/requirement-review-agent
-    liveUrl: https://github.com/wml516518/requirement-review-agent
+    liveUrl: https://requirement-review.onrender.com/
   - title: KnowledgeOps RAG / 企业知识库问答
     status: 源码开源
     summary: 面向技术团队知识库的通用 RAG 问答，文档分块后写入 pgvector，支持相关度过滤、证据引用与演示数据兜底。
@@ -114,7 +114,7 @@ projects:
         - 没有足够证据时明确回答“资料不足”，并展示来源片段；回答必须引用检索结果，不把模型常识包装成知识库内容。
         - 用版本错配、同义说法、别名和无召回用例建立回归集，分别观察召回率、答案正确率与无依据回答率，再决定调整分块或检索参数。
     githubUrl: https://github.com/wml516518/knowledgeops-rag
-    liveUrl: https://github.com/wml516518/knowledgeops-rag
+    liveUrl: /apps/knowledgeops-rag/
   - title: Weekend Merge / 周末共识局
     status: 已上线
     summary: 2–6 人周末协商 Agent，成员独立填写偏好，DeepSeek 通过受控工具调用生成三套折中方案，并在否决后只重排受影响区段。

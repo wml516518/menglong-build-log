@@ -46,6 +46,28 @@ jobs:
       - name: Verify release isolation
         run: python3 -m unittest discover -s tests/deploy
 
+      - name: Check out KnowledgeOps RAG
+        uses: actions/checkout@v4
+        with:
+          repository: wml516518/knowledgeops-rag
+          ref: main
+          path: external/knowledgeops-rag
+
+      - name: Test KnowledgeOps RAG backend
+        working-directory: external/knowledgeops-rag/backend
+        run: |
+          python3 -m venv .venv
+          . .venv/bin/activate
+          pip install -r requirements.txt
+          pytest -q
+
+      - name: Test and build KnowledgeOps RAG frontend
+        working-directory: external/knowledgeops-rag/frontend
+        run: |
+          npm ci
+          npm test -- --run
+          npm run build
+
       - name: Upload homepage
         uses: actions/upload-artifact@v4
         with:
@@ -58,4 +80,11 @@ jobs:
         with:
           name: static-history
           path: dist-history/
+          retention-days: 7
+
+      - name: Upload KnowledgeOps RAG site
+        uses: actions/upload-artifact@v4
+        with:
+          name: static-knowledgeops-rag
+          path: external/knowledgeops-rag/frontend/dist/
           retention-days: 7

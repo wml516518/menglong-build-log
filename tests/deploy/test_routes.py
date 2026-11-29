@@ -47,8 +47,8 @@ class RouteTests(unittest.TestCase):
         cls.temporary = tempfile.TemporaryDirectory()
         temp = Path(cls.temporary.name)
         (temp / "logs").mkdir()
-        cls.nginx_port, cls.ai_port, cls.lol_port = free_port(), free_port(), free_port()
-        cls.backends = [http.server.ThreadingHTTPServer(("127.0.0.1", port), Backend) for port in [cls.ai_port, cls.lol_port]]
+        cls.nginx_port, cls.ai_port, cls.lol_port, cls.rag_port = free_port(), free_port(), free_port(), free_port()
+        cls.backends = [http.server.ThreadingHTTPServer(("127.0.0.1", port), Backend) for port in [cls.ai_port, cls.lol_port, cls.rag_port]]
         for backend in cls.backends:
             threading.Thread(target=backend.serve_forever, daemon=True).start()
         spec = importlib.util.spec_from_file_location("activate", ROOT / "scripts/activate-release.py")
@@ -69,27 +69,32 @@ class RouteTests(unittest.TestCase):
         (lol / "assets").mkdir(parents=True)
         (lol / "index.html").write_text("lol")
         (lol / "assets/lol.js").write_text("lol")
+        rag = temp / "knowledgeops-rag"
+        (rag / "assets").mkdir(parents=True)
+        (rag / "index.html").write_text("knowledgeops-rag")
+        (rag / "assets/rag.js").write_text("knowledgeops-rag")
         activate.activate_release(cls.serve, "home", "v1", home)
         activate.activate_release(cls.serve, "history", "v1", history)
         activate.activate_release(cls.serve, "lol-rag", "v1", lol)
+        activate.activate_release(cls.serve, "knowledgeops-rag", "v1", rag)
         next_home = temp / "home-v2"
         (next_home / "assets").mkdir(parents=True)
         (next_home / "index.html").write_text("home-v2")
         (next_home / "assets/new.js").write_text("new")
         activate.activate_release(cls.serve, "home", "v2", next_home)
         routes = (ROOT / "deploy/nginx/routes.conf").read_text()
-        routes = routes.replace("/srv/portfolio", str(cls.serve)).replace("127.0.0.1:8001", f"127.0.0.1:{cls.ai_port}").replace("127.0.0.1:8002", f"127.0.0.1:{cls.lol_port}")
+        routes = routes.replace("/srv/portfolio/static", str(cls.serve)).replace("127.0.0.1:8001", f"127.0.0.1:{cls.ai_port}").replace("127.0.0.1:8002", f"127.0.0.1:{cls.lol_port}").replace("https://knowledgeops-rag-api.onrender.com/api/", f"http://127.0.0.1:{cls.rag_port}/api/")
         (temp / "routes.conf").write_text(routes)
         (temp / "nginx.conf").write_text(f"""pid {temp}/nginx.pid;
 events {{}}
 http {{
   access_log off;
-  include {temp}/mime.types;
+  include {temp / "mime.types"};
   server {{
     listen 127.0.0.1:{cls.nginx_port};
     server_name portfolio.test;
     client_max_body_size 1m;
-    include {temp}/routes.conf;
+    include {temp / "routes.conf"};
   }}
 }}
 """)
@@ -127,14 +132,17 @@ http {{
         self.assertEqual(self.request("/apps/history-galaxy/assets/history.js")[2], "history")
         self.assertEqual(self.request("/apps/lol-rag/")[2], "lol")
         self.assertEqual(self.request("/apps/lol-rag/assets/lol.js")[2], "lol")
+        self.assertEqual(self.request("/apps/knowledgeops-rag/")[2], "knowledgeops-rag")
+        self.assertEqual(self.request("/apps/knowledgeops-rag/assets/rag.js")[2], "knowledgeops-rag")
         self.assertIn("no-cache", self.request("/apps/history-galaxy/history-content/generated/manifest.json")[1]["Cache-Control"])
 
     def test_api_prefixes_are_isolated_and_unknown_paths_do_not_fall_back_to_home(self):
         self.assertEqual(json.loads(self.request("/api/ai-chat/api/health")[2]), {"path": "/api/health"})
         self.assertEqual(json.loads(self.request("/apps/lol-rag/api/chat")[2]), {"path": "/api/chat"})
+        self.assertEqual(json.loads(self.request("/apps/knowledgeops-rag/api/health")[2]), {"path": "/api/health"})
         for path in ["/apps/unknown/", "/api/unknown", "/apps/history-galaxy/../escape", "/missing.js"]:
             self.assertEqual(self.request(path)[0], 404, path)
-        for path, target in [("/apps/lol-rag", "/apps/lol-rag/"), ("/apps/history-galaxy", "/apps/history-galaxy/"), ("/playground", "/playground/")]:
+        for path, target in [("/apps/lol-rag", "/apps/lol-rag/"), ("/apps/history-galaxy", "/apps/history-galaxy/"), ("/apps/knowledgeops-rag", "/apps/knowledgeops-rag/"), ("/playground", "/playground/")]:
             status, headers, _ = self.request(path)
             self.assertEqual(status, 308)
             self.assertEqual(headers["Location"], self.base + target)

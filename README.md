@@ -162,11 +162,11 @@ relatedProject: 示例项目
 
 主页 `/` 与 AI Chat `/playground/` 使用 `npm run build`，产物为 `dist/`；独立历史站 `/apps/history-galaxy/` 使用 `npm run build:history`，产物为 `dist-history/`。`npm run build:sites` 构建两者。
 
-LOL RAG 在独立仓库构建并发布到 `/apps/lol-rag/`。Weekend Merge 保留现有服务器部署和独立地址。KnowledgeOps RAG 保留开发日志，不再列为主要在线项目。
+LOL RAG 与 KnowledgeOps RAG 在独立仓库构建，分别发布到 `/apps/lol-rag/` 和 `/apps/knowledgeops-rag/`。Weekend Merge 保留现有服务器部署和独立地址。
 
-CI 检查中英文内容、测试和两套构建，并上传各自的静态产物。只有启用 `SELF_HOST_DEPLOY_ENABLED=true` 并配置服务器凭据后，成功的 `main` push CI 才会触发自托管发布。每个应用使用自己的版本目录和 `current` 链接，主页发布不覆盖其他应用。
+CI 检查中英文内容、测试和各站构建，并上传各自的静态产物。只有启用 `SELF_HOST_DEPLOY_ENABLED=true` 并配置服务器凭据后，成功的 `main` push CI 才会触发自托管发布。每个应用使用自己的版本目录和 `current` 链接，主页发布不覆盖其他应用。
 
-当前线上部署在 `wml.ailoong.net.cn`：主页、历史星河和 LOL RAG 均由 Nginx 从 `/srv/portfolio/static` 提供，AI Chat 与 LOL RAG 后端分别监听 `127.0.0.1:8001`、`8002`，公网入口由 Cloudflare Tunnel 转发。push 到 `main` 且 CI 通过后，`Deploy static sites` 会用 `SELF_HOST_DEPLOY_ENABLED=true` 自动发布静态站。Nginx 路由、Cloudflare/HTTPS 配置说明见[部署手册](docs/deployment/single-domain.md)。`netlify.toml` 仅保留为迁移期间的旧平台配置。
+当前线上部署在 `wml.ailoong.net.cn`：主页、历史星河、LOL RAG 和 KnowledgeOps RAG 前端均由 Nginx 从 `/srv/portfolio/static` 提供；AI Chat 与 LOL RAG 后端分别监听 `127.0.0.1:8001`、`8002`，KnowledgeOps RAG API 由 Nginx 反代到 Render，公网入口由 Cloudflare Tunnel 转发。push 到 `main` 且 CI 通过后，`Deploy static sites` 会用 `SELF_HOST_DEPLOY_ENABLED=true` 自动发布静态站。Nginx 路由、Cloudflare/HTTPS 配置说明见[部署手册](docs/deployment/single-domain.md)。`netlify.toml` 仅保留为迁移期间的旧平台配置。
 
 ### Eat Card API
 
