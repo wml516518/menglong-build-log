@@ -26,7 +26,7 @@ jobs:
     environment: production
     strategy:
       matrix:
-        app: [home, history]
+        app: [home, history, knowledgeops-rag]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -53,7 +53,7 @@ jobs:
           test "$(gh run view "$RUN_ID" --repo "${{ github.repository }}" --json event,headBranch,headSha,status,conclusion \
             --jq '.event == "push" and .headBranch == "main" and .status == "completed" and .conclusion == "success" and .headSha == env.HEAD_SHA')" = true
           test "$(gh api "repos/${{ github.repository }}/actions/runs/$RUN_ID/artifacts" \
-            --jq '[.artifacts[] | select(.expired == false and (.name == "static-home" or .name == "static-history"))] | length')" = 2
+            --jq '[.artifacts[] | select(.expired == false and (.name == "static-home" or .name == "static-history" or .name == "static-knowledgeops-rag"))] | length')" = 3
       - name: Publish only this application
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}

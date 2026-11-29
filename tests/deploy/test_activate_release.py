@@ -59,6 +59,19 @@ class ReleaseTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             activate.activate_release(self.deploy_root, "home", "v2", self.deploy_root / "home/current")
 
+    def test_knowledgeops_rag_release_is_isolated_from_existing_sites(self):
+        home = self.build("home")
+        rag = self.build("knowledgeops-rag")
+        activate.activate_release(self.deploy_root, "home", "v1", home)
+        activate.activate_release(self.deploy_root, "knowledgeops-rag", "v1", rag)
+
+        self.assertEqual((self.deploy_root / "home/current/index.html").read_text(), "home")
+        self.assertEqual((self.deploy_root / "knowledgeops-rag/current/index.html").read_text(), "knowledgeops-rag")
+        self.assertEqual(
+            (self.deploy_root / "knowledgeops-rag/current/assets/knowledgeops-rag.js").read_text(),
+            "knowledgeops-rag",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

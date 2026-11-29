@@ -6,7 +6,12 @@ from pathlib import Path
 
 
 def activate_release(root: Path, app: str, release: str, source: Path) -> Path:
-    entries = {"home": "index.html", "history": "history.html", "lol-rag": "index.html"}
+    entries = {
+        "home": "index.html",
+        "history": "history.html",
+        "lol-rag": "index.html",
+        "knowledgeops-rag": "index.html",
+    }
     if app not in entries or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,100}", release):
         raise ValueError("Invalid app or release")
     if not root.is_absolute():
@@ -33,6 +38,8 @@ def activate_release(root: Path, app: str, release: str, source: Path) -> Path:
     if current.is_symlink() and (current / "assets").is_dir():
         previous_assets = current / "assets"
         for original in previous_assets.rglob("*"):
+            if original.is_symlink():
+                continue
             target = destination / "assets" / original.relative_to(previous_assets)
             if original.is_dir():
                 target.mkdir(parents=True, exist_ok=True)
@@ -51,7 +58,7 @@ def activate_release(root: Path, app: str, release: str, source: Path) -> Path:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("app", choices=["home", "history", "lol-rag"])
+    parser.add_argument("app", choices=["home", "history", "lol-rag", "knowledgeops-rag"])
     parser.add_argument("release")
     parser.add_argument("source", type=Path)
     parser.add_argument("--root", type=Path, required=True)

@@ -1,6 +1,6 @@
 # 仓库约定
 
-个人主页 + 构建日志 + AI Chat 前端 + 历史星河，统一部署在 `https://wml.ailoong.net.cn`。部署细节见 `docs/deployment/single-domain.md`，历史踩坑见 `docs/deployment/pitfalls.md`，改部署链路前必读。
+个人主页 + 构建日志 + AI Chat 前端 + 历史星河 + KnowledgeOps RAG，统一部署在 `https://wml.ailoong.net.cn`。部署细节见 `docs/deployment/single-domain.md`，历史踩坑见 `docs/deployment/pitfalls.md`，改部署链路前必读。
 
 ## 硬性约束
 
@@ -18,9 +18,10 @@ npm run build       # 主页、Build Log、AI Chat → dist/
 npm run build:history  # 历史星河 → dist-history/
 ```
 
-改动后的最低验收：五个入口 `/`、`/playground/`、`/apps/history-galaxy/`、
-`/apps/lol-rag/`、`/apps/stockai/` 全部 200（StockAI 是 Basic Auth，未认证
-401 也视为入口可达），两个 health 返回 `status: ok`，StockAI health 返回
+改动后的最低验收：六个入口 `/`、`/playground/`、`/apps/history-galaxy/`、
+`/apps/lol-rag/`、`/apps/knowledgeops-rag/`、`/apps/stockai/` 全部 200（StockAI 是
+Basic Auth，未认证 401 也视为入口可达），AI Chat 与 LOL RAG health 返回
+`status: ok`，KnowledgeOps RAG API 返回 `status: ok`，StockAI health 返回
 `status: OK`。
 
 ## CMS
