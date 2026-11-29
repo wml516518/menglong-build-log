@@ -63,7 +63,7 @@ uvicorn app.main:app --host 127.0.0.1 --port 8002
 
 ## Nginx 与 Cloudflare
 
-将 `deploy/nginx/routes.conf` 安装为 `/etc/nginx/portfolio/routes.conf`，把 `site.conf.example` 中的示例域名替换为正式主机名，并放入实际的 Nginx 站点配置。若使用宝塔，将路由片段纳入目标站点的 server 块，先检查已有 location 冲突，不要覆盖已有 Weekend Merge 配置。
+`deploy/nginx/routes.conf` 是完整路由模板，用于本地回归和核对；当前线上 `wml.ailoong.net.cn` 的站点配置是 `/etc/nginx/conf.d/wml.ailoong.net.cn.conf`，它直接 include `/etc/nginx/snippets/` 下的 `lol-rag.conf`、`ai-chat.conf`、`stockai.conf` 和 `knowledgeops-rag.conf`。修改线上路由前先用 `sudo nginx -T` 确认实际 include 路径，不要假设存在 `/etc/nginx/portfolio/routes.conf`。若使用宝塔，将路由片段纳入目标站点的 server 块，先检查已有 location 冲突，不要覆盖已有 Weekend Merge 配置。
 
 `nginx -t` 通过后重载。静态 assets 长期缓存，HTML 与历史 JSON 重新验证缓存；缺失脚本、历史 JSON 和未知 `/apps/`、`/api/` 地址返回 404，不返回主页 HTML。
 

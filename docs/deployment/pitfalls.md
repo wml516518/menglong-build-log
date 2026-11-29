@@ -42,6 +42,7 @@ cloudflared tunnel route dns <tunnel-name> wml.ailoong.net.cn
 - `protocol options redefined for 0.0.0.0:443`：多个 server 块重复声明 ssl 参数，先清理重复块再看其他告警。
 - `conflicting server name`：同端口同 server_name 有多份配置，后加载的会被忽略；改完用 `nginx -T | grep server_name` 确认生效的是哪份。
 - 服务器装了宝塔，但 `/www/server/panel/vhost/nginx` 可能是空的，实际生效配置在 `/etc/nginx/conf.d` 与 `/etc/nginx/snippets`。手写配置不要用面板“保存”覆盖。
+- 当前 `wml.ailoong.net.cn` 的实际站点配置是 `/etc/nginx/conf.d/wml.ailoong.net.cn.conf`，应用路由通过 `/etc/nginx/snippets/*.conf` include；仓库里的 `deploy/nginx/routes.conf` 是整合模板，不是线上路径。先看 `sudo nginx -T`，再改实际文件。
 - 子路径静态站用 `alias` 时，`try_files` 必须回落到自己的入口，不能 `=404`，也不能回主页：
 
 ```nginx
