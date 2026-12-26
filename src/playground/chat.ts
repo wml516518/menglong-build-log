@@ -1,4 +1,4 @@
-export type ChatMessage = { id: string; role: 'assistant' | 'user'; content: string };
+export type ChatMessage = { id: string; role: 'assistant' | 'user'; content: string; incomplete?: boolean };
 export type ChatSettings = { preset: string; temperature: number; maxTokens: number };
 export type ApiMessage = { role: 'system' | 'assistant' | 'user'; content: string };
 
@@ -21,6 +21,18 @@ export function loadConversation(): { messages: ChatMessage[]; settings: ChatSet
   } catch { return null; }
 }
 
+export class ChatQuotaError extends Error {}
+
+function isInsufficientBalance(message: unknown): boolean {
+  if (typeof message !== 'string') return false;
+  try {
+    const providerError = JSON.parse(message)?.error;
+    return providerError?.code === 'insufficient_balance_error';
+  } catch {
+    return false;
+  }
+}
+
 export async function streamChat(apiBaseUrl: string, payload: { messages: ApiMessage[]; preset: string; temperature: number; max_tokens: number }, onToken: (token: string) => void): Promise<void> {
   const response = await fetch(`${apiBaseUrl}/api/chat`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
@@ -41,12 +53,15 @@ export async function streamChat(apiBaseUrl: string, payload: { messages: ApiMes
         const dataLine = event.split('\n').find(line => line.startsWith('data: '));
         if (!dataLine) continue;
         const data = JSON.parse(dataLine.slice(6));
-        if (eventType === 'error') throw new Error('Backend error');
+        if (eventType === 'error') {
+          if (isInsufficientBalance(data?.message)) throw new ChatQuotaError();
+          throw new Error('Backend error');
+        }
+        if (eventType === 'done') return;
         if (eventType === 'token' && typeof data.content === 'string') onToken(data.content);
       }
     }
-    buffer += decoder.decode();
-    if (buffer.trim()) throw new Error('Stream interrupted');
+    throw new Error('Stream ended before completion');
   } finally {
     await reader.cancel().catch(() => {});
     reader.releaseLock();

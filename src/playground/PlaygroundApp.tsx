@@ -1,6 +1,6 @@
 import { Activity, ArrowLeft, Bot, RotateCcw, Send, SlidersHorizontal, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { createMessage, loadConversation, saveConversation, streamChat, type ApiMessage, type ChatMessage, type ChatSettings } from './chat';
+import { ChatQuotaError, createMessage, loadConversation, saveConversation, streamChat, type ApiMessage, type ChatMessage, type ChatSettings } from './chat';
 import { presets } from './presets';
 import './playground.css';
 
@@ -37,22 +37,23 @@ export default function PlaygroundApp() {
     if (!trimmed || isStreaming) return;
     setError('');
     setInput('');
-    const assistantMessage = createMessage('assistant', '');
+    const assistantMessage = { ...createMessage('assistant', ''), incomplete: true };
     setMessages([...messages, createMessage('user', trimmed), assistantMessage]);
     setIsStreaming(true);
     const apiMessages: ApiMessage[] = [
       { role: 'system', content: selectedPreset.systemPrompt },
-      ...messages.filter(message => message.content.trim()).map(({ role, content }) => ({ role, content })),
+      ...messages.filter(message => !message.incomplete && message.content.trim()).map(({ role, content }) => ({ role, content })),
       { role: 'user', content: trimmed }
     ];
     try {
       await streamChat(apiBaseUrl, { messages: apiMessages, preset: settings.preset, temperature: settings.temperature, max_tokens: settings.maxTokens }, token => {
         setMessages(current => current.map(message => message.id === assistantMessage.id ? { ...message, content: message.content + token } : message));
       });
-    } catch {
-      const publicError = '请求失败，请稍后重试。';
-      setError(publicError);
-      setMessages(current => current.map(message => message.id === assistantMessage.id ? { ...message, content: publicError } : message));
+      setMessages(current => current.map(message => message.id === assistantMessage.id ? { ...message, incomplete: false } : message));
+    } catch (failure) {
+      setError(failure instanceof ChatQuotaError
+        ? '演示模型额度不足，暂时无法生成回复。'
+        : '请求失败，请稍后重试。');
     } finally { setIsStreaming(false); }
   }
 
@@ -73,10 +74,16 @@ export default function PlaygroundApp() {
       </aside>
       <section className="playground-chat">
         <div className="playground-messages" aria-label="对话记录" aria-live="polite" aria-busy={isStreaming}>
-          {messages.map(message => <article className="playground-message" key={message.id}>
-            <div className="playground-avatar">{message.role === 'assistant' ? <Bot size={18} aria-label="助手" /> : '你'}</div>
-            <p>{message.content || (isStreaming ? '正在思考……' : '')}</p>
-          </article>)}
+          {messages.map((message, index) => {
+            const isCurrentReply = isStreaming && index === messages.length - 1;
+            return <article className="playground-message" key={message.id}>
+              <div className="playground-avatar">{message.role === 'assistant' ? <Bot size={18} aria-label="助手" /> : '你'}</div>
+              <div className="playground-message-body">
+                <p>{message.content || (isCurrentReply ? '正在思考……' : '')}</p>
+                {message.incomplete && !isCurrentReply && <span className="playground-message-state">回复未完成</span>}
+              </div>
+            </article>;
+          })}
         </div>
         {error ? <div className="playground-error" role="alert">{error}</div> : null}
         <form className="playground-composer" onSubmit={handleSubmit}>

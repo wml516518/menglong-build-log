@@ -28,3 +28,6 @@
   .playground-workspace, .playground-composer { grid-template-columns: minmax(0, 1fr); }
   .playground-messages { min-height: 200px; }
 }
+
+.playground-message-body { min-width: 0; }
+.playground-message-state { display: block; margin-top: 4px; color: #7d241b; font-size: 12px; }
