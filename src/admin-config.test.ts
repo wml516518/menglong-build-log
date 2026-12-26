@@ -136,15 +136,15 @@ describe('Decap CMS configuration', () => {
     expect(relatedProject).toMatchObject({ widget: 'string', required: true });
   });
 
-  it('requires both project URLs needed by the site schema', () => {
+  it('allows projects with no public repository or demo', () => {
     const config = load(readFileSync('public/admin/config.yml', 'utf8')) as CmsConfig;
     const projectFields = config.collections[0].files?.[0].fields
       .find((field) => field.name === 'projects')?.fields;
 
-    expect(projectFields?.find((field) => field.name === 'githubUrl'))
-      .toMatchObject({ widget: 'string', required: true });
-    expect(projectFields?.find((field) => field.name === 'liveUrl'))
-      .toMatchObject({ widget: 'string', required: true });
+    for (const name of ['githubUrl', 'liveUrl', 'demoAction']) {
+      expect(projectFields?.find((field) => field.name === name))
+        .toMatchObject({ widget: 'string', required: false });
+    }
   });
 
   it('uses an optional reviewed path instead of uploading resume documents', () => {

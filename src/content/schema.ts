@@ -52,12 +52,13 @@ export const siteDocumentSchema = z.object({
   about: copy,
   homeSectionOrder: homeSectionOrderSchema,
   historyGalaxy: z.object({
-    title: copy, status: copy, summary: copy, stack: z.array(copy), action: copy, imageAlt: copy,
+    title: copy, status: copy, summary: copy, guide: media, stack: z.array(copy), action: copy, imageAlt: copy,
     technicalChallenge: technicalChallengeSchema
   }).strict(),
   projects: z.array(z.object({
-    title: copy, status: copy, summary: copy, stack: z.array(copy), githubUrl: httpUrl,
-    liveUrl: projectUrl, technicalChallenge: technicalChallengeSchema
+    title: copy, status: copy, summary: copy, guide: media, stack: z.array(copy),
+    githubUrl: httpUrl.or(z.literal('')).optional(), liveUrl: projectUrl.or(z.literal('')).optional(), demoAction: media,
+    technicalChallenge: technicalChallengeSchema
   }).strict()),
   contact: z.array(z.object({ label: copy, value: copy, href }).strict()),
   seo: z.object({

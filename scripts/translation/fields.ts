@@ -18,10 +18,13 @@ function sitePaths(source: SiteDocument): string[] {
     ...profileKeys.map(key => `profile.${key}`),
     ...sectionKeys.map(key => `sections.${key}`), 'about',
     ...['title', 'status', 'summary', 'action', 'imageAlt', 'technicalChallenge.title', 'technicalChallenge.situation'].map(key => `historyGalaxy.${key}`),
+    ...(source.historyGalaxy.guide ? ['historyGalaxy.guide'] : []),
     ...source.historyGalaxy.technicalChallenge.response.map((_, index) => `historyGalaxy.technicalChallenge.response.${index}`),
     ...localizedItems(source.historyGalaxy.stack, 'historyGalaxy.stack'),
     ...source.projects.flatMap((item, index) => [
       ...['title', 'status', 'summary', 'technicalChallenge.title', 'technicalChallenge.situation'].map(key => `projects.${index}.${key}`),
+      ...(item.guide ? [`projects.${index}.guide`] : []),
+      ...(item.demoAction ? [`projects.${index}.demoAction`] : []),
       ...item.technicalChallenge.response.map((_, responseIndex) => `projects.${index}.technicalChallenge.response.${responseIndex}`)
     ]),
     ...source.contact.map((_, index) => `contact.${index}.label`),

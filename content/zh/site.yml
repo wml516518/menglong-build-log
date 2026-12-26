@@ -8,8 +8,8 @@ profile:
   eyebrow: 作品集 / 构建日志
   secondaryAction: 阅读日志
   name: MengLong Wang
-  intro: 我会记录自己构建的产品、背后的工程决策，以及每个项目带来的经验。
-  headline: 构建实用的 AI 工具和全栈产品。
+  intro: 我在做车载语音 Agent 和全栈应用。这里展示我如何把检索、工具调用和语音交互做成可体验的产品，以及系统出错时如何继续工作。
+  headline: 从车载语音到知识库问答，我构建可验证的 AI 应用。
   resumeDownload: ""
   role: 全栈开发者
   primaryAction: 查看项目
@@ -45,6 +45,7 @@ historyGalaxy:
     - Three.js
     - React Three Fiber
     - 1200 个事件 / 200 篇核心档案
+  guide: 推荐路线：搜索「贞观之治」，打开事件档案，再沿相关人物跳转到「唐太宗」。
   technicalChallenge:
     title: 1200 个事件如何保持流畅且可降级
     situation: 总览若同时渲染全部星点和标签，会迅速压满主线程与 GPU；搜索 Worker、档案分包或 WebGL 初始化任一失败，也可能让复杂交互失效。
@@ -55,62 +56,23 @@ historyGalaxy:
   action: 进入星河
   imageAlt: 深邃三维空间中，一条发光的中国历史时间轴与众多事件星点向远方延伸
 projects:
-  - title: AI Passport / ESP32 宠物徽章
-    status: 项目介绍 / 源码开源
-    summary: 面向 ESP32-C3 的宠物徽章程序：长按进入语音页，麦克风采集推流到本地桥接服务，经 ASR、LLM 和 TTS 返回回答；宠物形象随对话状态和互动次数变化，屏幕同步显示识别文本与回复。
-    stack:
-      - ESP-IDF 5.5.3
-      - ESP32-C3
-      - LVGL
-      - ES8311 / I2S
-      - WebSocket
-      - Python Bridge
-      - Whisper
-      - DeepSeek
-    technicalChallenge:
-      title: 无 PSRAM 设备如何承载语音、UI 与宠物动画
-      situation: ESP32-C3 只有有限内部 RAM，语音采集、网络推流、LVGL 渲染和中文字库必须共存；按键回调也不能阻塞，否则采集和界面会同时受影响。
-      response:
-        - 用非阻塞按键事件进入语音页，采集、播放、WiFi、WebSocket 和界面刷新放在任务与状态机中推进，慢操作不占用回调线程。
-        - 按 16 kHz / 16-bit / 单声道分块采集并经 WebSocket 推流，语音链路只在按键期间工作；完成一轮对话后同步宠物互动计数和形象状态。
-        - 退出页面时释放屏幕缓冲和网络会话，避免与 LVGL 或 WiFi 启动争抢内存；识别文本、回复和状态经锁保护的共享缓存更新到 UI。
-    githubUrl: https://github.com/wml516518/ai-passport
-    liveUrl: https://github.com/wml516518/ai-passport
-  - title: Requirement Review Agent / 需求评审助手
-    status: 源码开源
-    summary: 面向需求文档的多角色评审助手，提取 PDF 文字与流程图候选页，生成 Mermaid 草稿，并按产品、测试、用户或自定义角色输出结构化评审结论。
-    stack:
-      - React
-      - PDF.js
-      - Python
-      - PyMuPDF
-      - Mermaid
-      - OpenAI Compatible
-      - Render
-    technicalChallenge:
-      title: 流程图识别出错时，如何避免评审建立在错误结构上
-      situation: 扫描件、复杂表格和跨页流程可能被误判成普通文本；如果把错误节点和连接交给模型，评审就会围绕一张不存在或缺失分支的流程展开。
-      response:
-        - 先用文字密度、图片块、线条和色块识别候选页，再让视觉模型复核截图、Mermaid 草稿与页面文字；低置信结果只作为线索，不直接进入结论。
-        - 普通页优先转 Markdown，关键流程图和表格才限量发截图；模型必须核对节点、条件分支、泳道和异常路径，减少截图被当成唯一事实的风险。
-        - 后端视觉插件不可用时回退到浏览器启发式算法；模型不可用时切换到本地规则评审，并在页面和报告中标明降级模式。
-    githubUrl: https://github.com/wml516518/requirement-review-agent
-    liveUrl: https://requirement-review.onrender.com/
   - title: KnowledgeOps RAG / 企业知识库问答
     status: 源码开源
-    summary: 面向技术团队知识库的通用 RAG 问答，文档分块后写入 pgvector，支持相关度过滤、证据引用与演示数据兜底。
+    summary: 上传技术文档后即可检索和提问，回答附来源片段。支持配置 Embedding 和聊天模型，长文档在后台索引。
     stack:
       - React
       - FastAPI
       - Supabase pgvector
-      - DashScope Embeddings
+      - Configurable Embeddings
       - DeepSeek
       - TypeScript
+    guide: 先用一份非敏感 Markdown 建索引，等状态变为「已索引」后提问。再问一个文档未覆盖的问题，观察它如何提示资料不足。
+    demoAction: 体验知识库问答
     technicalChallenge:
       title: 召回失败时，如何避免模型编造答案
       situation: 技术文档可能存在版本差异、别名或相似段落，字面检索容易召回错误上下文；如果模型用常识补齐，回答会听起来可信却无法追溯到来源。
       response:
-        - 分块保留标题层级和上下文边界，向量检索后用相关度阈值过滤弱结果；版本号、接口名等关键事实优先匹配精确来源。
+        - 文档分块后入库，向量召回和关键词检索共同排序，保留接口名等精确匹配；过滤弱结果，并在回答后校验引用与原文。
         - 没有足够证据时明确回答“资料不足”，并展示来源片段；回答必须引用检索结果，不把模型常识包装成知识库内容。
         - 用版本错配、同义说法、别名和无召回用例建立回归集，分别观察召回率、答案正确率与无依据回答率，再决定调整分块或检索参数。
     githubUrl: https://github.com/wml516518/knowledgeops-rag
@@ -125,6 +87,8 @@ projects:
       - Node.js / SQLite
       - Cloudflare Tunnel
       - Open-Meteo
+    guide: 固定演示可直接比较三套行程的预算和取舍。想实际协商时，可创建房间并邀请成员独立填写偏好。
+    demoAction: 查看协商演示
     technicalChallenge:
       title: Agent 编排失败时，怎样让计划仍然可交付
       situation: 模型可能返回非法结构、漏调工具，或在超时和上游故障时中断；直接重试容易重复扣费，放任结果又可能生成超预算、交通冲突或违反成员约束的行程。
@@ -133,25 +97,29 @@ projects:
         - Orchestrator 限制模型轮次和工具调用次数；Worker 持久化任务与事件，刷新或轮询不会重复调用 Agent，中断则明确标记失败并只允许发起人重试。
         - 模型不可用时切换到标记清楚的 rule-planner，先交付满足硬约束的基础方案，同时不请求天气、不编造实时信息。
     githubUrl: https://github.com/wml516518/weekend-merge
-    liveUrl: https://weekendmerge.ailoong.net.cn
-  - title: 个人主页 + 构建日志
-    status: 已上线
-    summary: 一个中英双语的作品入口和公开项目记录。
+    liveUrl: https://weekendmerge.ailoong.net.cn/#demo
+  - title: Requirement Review Agent / 需求评审助手
+    status: 源码开源
+    summary: 面向需求文档的多角色评审助手，提取 PDF 文字与流程图候选页，生成 Mermaid 草稿，并按产品、测试、用户或自定义角色输出结构化评审结论。
     stack:
       - React
-      - Vite
-      - TypeScript
-      - Nginx
-      - Cloudflare
+      - PDF.js
+      - Python
+      - PyMuPDF
+      - Mermaid
+      - OpenAI Compatible
+      - Render
+    guide: 用一份不含敏感信息的示例 PDF，切换产品和测试角色，比较两份评审关注的问题。
+    demoAction: 体验需求评审
     technicalChallenge:
-      title: 双语内容与静态发布如何保持一致
-      situation: CMS 编辑可能写出不符合结构的内容，中文更新后英文翻译也可能过期；如果构建或发布失败，直接覆盖线上文件还会让页面、日志和资源处在不同版本。
+      title: 流程图识别出错时，如何避免评审建立在错误结构上
+      situation: 扫描件、复杂表格和跨页流程可能被误判成普通文本；如果把错误节点和连接交给模型，评审就会围绕一张不存在或缺失分支的流程展开。
       response:
-        - 用 Zod 校验主页与简历结构，并记录中文源内容哈希；CI 会阻止字段遗漏、翻译陈旧或 URL 不安全的发布。
-        - 每次从干净内容重新构建四个站点入口，先跑测试和构建，再在 PR 中验证，最后才允许 `main` 自动发布。
-        - 发布包使用独立版本目录和原子切换，保留上一版路径；检查失败时恢复旧版本，避免线上出现半套新资源。
-    githubUrl: https://github.com/wml516518/menglong-build-log
-    liveUrl: /
+        - 先用文字密度、图片块、线条和色块识别候选页，再让视觉模型复核截图、Mermaid 草稿与页面文字；低置信结果只作为线索，不直接进入结论。
+        - 普通页优先转 Markdown，关键流程图和表格才限量发截图；模型必须核对节点、条件分支、泳道和异常路径，减少截图被当成唯一事实的风险。
+        - 后端视觉插件不可用时回退到浏览器启发式算法；模型不可用时切换到本地规则评审，并在页面和报告中标明降级模式。
+    githubUrl: https://github.com/wml516518/requirement-review-agent
+    liveUrl: https://requirement-review.onrender.com/
   - title: AI Chat Playground
     status: 已上线
     summary: 带 Prompt 预设和 FastAPI 后端层的流式 AI 聊天界面。
@@ -160,6 +128,8 @@ projects:
       - FastAPI
       - Python
       - Nginx
+    guide: 选一个 Prompt 预设发问，观察回复如何逐段返回。
+    demoAction: 打开聊天实验室
     technicalChallenge:
       title: 流式回答中断后，怎样让状态仍可信
       situation: SSE 可能在回答中途断开，模型也可能超时、未配置或返回不可解析的事件；若把半段文本当作完成，或直接显示上游异常，用户就无法判断该等待还是重试。
@@ -169,6 +139,45 @@ projects:
         - 界面不暴露密钥、内部地址或原始堆栈；测试覆盖流式顺序、解析失败和错误状态，避免一次异常让页面永久停在“生成中”。
     githubUrl: https://github.com/wml516518/ai-chat-playground
     liveUrl: /playground/
+  - title: 个人主页 + 构建日志
+    status: 已上线
+    summary: 一个中英双语的作品入口和公开项目记录。
+    stack:
+      - React
+      - Vite
+      - TypeScript
+      - Nginx
+      - Cloudflare
+    guide: 切换中英文后打开同一篇构建日志，看看双语内容和发布检查如何配合。
+    technicalChallenge:
+      title: 双语内容与静态发布如何保持一致
+      situation: CMS 编辑可能写出不符合结构的内容，中文更新后英文翻译也可能过期；如果构建或发布失败，直接覆盖线上文件还会让页面、日志和资源处在不同版本。
+      response:
+        - 用 Zod 校验主页与简历结构，并记录中文源内容哈希；CI 会阻止字段遗漏、翻译陈旧或 URL 不安全的发布。
+        - 每次从干净内容重新构建四个站点入口，先跑测试和构建，再在 PR 中验证，最后才允许 `main` 自动发布。
+        - 发布包使用独立版本目录和原子切换，保留上一版路径；检查失败时恢复旧版本，避免线上出现半套新资源。
+    githubUrl: https://github.com/wml516518/menglong-build-log
+  - title: AI Passport / ESP32 宠物徽章
+    status: 硬件原型
+    summary: 面向 ESP32-C3 的宠物徽章程序：长按进入语音页，麦克风采集推流到本地桥接服务，经 ASR、LLM 和 TTS 返回回答；宠物形象随对话状态和互动次数变化，屏幕同步显示识别文本与回复。
+    stack:
+      - ESP-IDF 5.5.3
+      - ESP32-C3
+      - LVGL
+      - ES8311 / I2S
+      - WebSocket
+      - Python Bridge
+      - Whisper
+      - DeepSeek
+    guide: 语音互动需要 ESP32-C3 实物。技术详解记录了音频推流、屏幕刷新与内存管理。
+    technicalChallenge:
+      title: 无 PSRAM 设备如何承载语音、UI 与宠物动画
+      situation: ESP32-C3 只有有限内部 RAM，语音采集、网络推流、LVGL 渲染和中文字库必须共存；按键回调也不能阻塞，否则采集和界面会同时受影响。
+      response:
+        - 用非阻塞按键事件进入语音页，采集、播放、WiFi、WebSocket 和界面刷新放在任务与状态机中推进，慢操作不占用回调线程。
+        - 按 16 kHz / 16-bit / 单声道分块采集并经 WebSocket 推流，语音链路只在按键期间工作；完成一轮对话后同步宠物互动计数和形象状态。
+        - 退出页面时释放屏幕缓冲和网络会话，避免与 LVGL 或 WiFi 启动争抢内存；识别文本、回复和状态经锁保护的共享缓存更新到 UI。
+
 contact:
   - label: GitHub
     value: github.com/wml516518
@@ -177,8 +186,8 @@ contact:
     value: wml565868@gmail.com
     href: mailto:wml565868@gmail.com
 homeSectionOrder:
-  - buildLog
   - projects
+  - buildLog
   - resume
   - experience
   - resumeProjects

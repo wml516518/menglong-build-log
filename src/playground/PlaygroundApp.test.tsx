@@ -35,3 +35,33 @@ it('keeps backend details out of the public error state and re-enables sending',
   expect(screen.queryByText(/private API/)).not.toBeInTheDocument();
   expect(screen.getByLabelText('对话记录')).toHaveAttribute('aria-busy', 'false');
 });
+
+it('keeps partial text visible when a stream ends before its completion event', async () => {
+  vi.stubGlobal('fetch', vi.fn()
+    .mockResolvedValueOnce(new Response(JSON.stringify({ model: 'test' })))
+    .mockResolvedValueOnce(new Response(new ReadableStream({ start(controller) {
+      controller.enqueue(new TextEncoder().encode('event: token\ndata: {"content":"已收到的片段"}\n\n'));
+      controller.close();
+    } }))));
+  render(<PlaygroundApp />);
+  await userEvent.type(screen.getByLabelText('消息'), '测试断流');
+  await userEvent.click(screen.getByRole('button', { name: '发送' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('请求失败，请稍后重试。');
+  expect(screen.getByText('已收到的片段')).toBeInTheDocument();
+  expect(screen.getByText('回复未完成')).toBeInTheDocument();
+});
+
+it('shows a safe message when the demo provider has insufficient balance', async () => {
+  const providerMessage = JSON.stringify({
+    error: { code: 'insufficient_balance_error', message: 'provider account detail' }
+  });
+  const sse = `event: error\ndata: ${JSON.stringify({ message: providerMessage })}\n\n`;
+  vi.stubGlobal('fetch', vi.fn()
+    .mockResolvedValueOnce(new Response(JSON.stringify({ model: 'test' })))
+    .mockResolvedValueOnce(new Response(sse)));
+  render(<PlaygroundApp />);
+  await userEvent.type(screen.getByLabelText('消息'), '测试额度');
+  await userEvent.click(screen.getByRole('button', { name: '发送' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('演示模型额度不足，暂时无法生成回复。');
+  expect(screen.queryByText(/provider account detail/)).not.toBeInTheDocument();
+});

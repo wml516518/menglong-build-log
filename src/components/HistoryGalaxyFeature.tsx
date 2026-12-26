@@ -21,6 +21,7 @@ export function HistoryGalaxyFeature({
         <p className="history-feature-status">{project.status}</p>
         <h3>{project.title}</h3>
         <p className="history-feature-summary">{project.summary}</p>
+        {project.guide && <p className="project-guide">{project.guide}</p>}
         <TechnicalChallengeDetails
           challenge={project.technicalChallenge}
           panelLabel={panelLabel}

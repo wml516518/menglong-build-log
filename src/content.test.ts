@@ -2,7 +2,7 @@ import { content, getInitialLanguage, languages } from './content';
 
 describe('content', () => {
   it('loads CMS ordering, localized labels and empty optional media', () => {
-    expect(content.en.homeSectionOrder).toEqual(['buildLog', 'projects', 'resume', 'experience', 'resumeProjects', 'about', 'contact']);
+    expect(content.en.homeSectionOrder).toEqual(['projects', 'buildLog', 'resume', 'experience', 'resumeProjects', 'about', 'contact']);
     expect(content.zh.sections.education).toBe('教育经历');
     expect(content.en.sections.selectedProjects).toBe('Selected Projects');
     expect(content.en.profile.avatar).toBe('');

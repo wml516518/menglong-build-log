@@ -1,6 +1,6 @@
 _translation:
   policyVersion: 1
-  sourceHash: ee8865b8d8dc04ca014aa76b8746aac707acfae954d11aab1bf66f9436eadccf
+  sourceHash: d1a6a4cd118cb7450751f4f5419e42f7f5201134b32d57cb3cb737463cc8e663
 about: 'I focus on full-stack development, AI products, and productivity tools. This site will document my portfolio roadmap, starting from a personal homepage and gradually expanding into deployable AI applications. I will also continuously record the technical choices and iteration process in real projects.'
 contact:
   - href: 'https://github.com/wml516518'
@@ -18,6 +18,7 @@ historyGalaxy:
     - 1200 events / 200 core archives
   status: Interactive 3D experience
   summary: 'Travel from pre-Qin times to 1949, explore 1200 sourced historical events and 200 core archives, and read the people and stories along the timeline.'
+  guide: Try searching for the Reign of Zhenguan. Open the event archive, then follow the link to Emperor Taizong.
   technicalChallenge:
     response:
       - 'Four LOD levels adapt to camera distance; a Worker-backed quadtree clusters nearby stars, while instancing keeps each frame within budget and selected, searched, or high-impact events remain visible.'
@@ -27,8 +28,8 @@ historyGalaxy:
     title: 'Keep 1,200 events responsive with reliable fallbacks'
   title: History Galaxy
 homeSectionOrder:
-  - buildLog
   - projects
+  - buildLog
   - resume
   - experience
   - resumeProjects
@@ -43,35 +44,56 @@ nav:
 profile:
   avatar: ''
   eyebrow: Portfolio / Build Log
-  headline: Building practical AI tools and full-stack products.
-  intro: 'I document the products I build, the engineering decisions behind them, and the lessons learned along the way.'
+  headline: I build AI applications you can test, from in-car voice to knowledge-base Q&A.
+  intro: I work on in-car voice agents and full-stack applications. These projects show how I turn retrieval, tool calls, and voice into usable products and handle failures when they happen.
   name: MengLong Wang
   primaryAction: View Projects
   resumeDownload: ''
   role: Full-stack Developer
   secondaryAction: Read Log
 projects:
-  - githubUrl: 'https://github.com/wml516518/ai-passport'
-    liveUrl: 'https://github.com/wml516518/ai-passport'
+  - githubUrl: 'https://github.com/wml516518/knowledgeops-rag'
+    liveUrl: /apps/knowledgeops-rag/
     stack:
-      - ESP-IDF 5.5.3
-      - ESP32-C3
-      - LVGL
-      - ES8311 / I2S
-      - WebSocket
-      - Python Bridge
-      - Whisper
+      - React
+      - FastAPI
+      - Supabase pgvector
+      - Configurable Embeddings
       - DeepSeek
-    status: Introduction / Open source
-    summary: 'An ESP32-C3 pet badge: a long press enters a voice page, microphone audio streams to a local bridge for ASR, LLM, and TTS, and the pet reacts to conversation state and completed interactions while showing recognized text and replies.'
+      - TypeScript
+    status: Open source
+    summary: Upload technical documents and ask questions with cited excerpts. Configure the embedding and chat models, and index large files in the background.
+    guide: Index a sample Markdown file without sensitive information. Once it is indexed, ask about its contents, then ask something outside the document to see how the app handles missing evidence.
+    demoAction: Try knowledge-base Q&A
     technicalChallenge:
       response:
-        - 'Non-blocking button events enter the voice page; capture, playback, Wi-Fi, WebSocket, and display updates run through tasks and state machines so slow work never occupies callback threads.'
-        - Audio is captured in 16 kHz / 16-bit / mono chunks and streamed over WebSocket only while the key is held. A completed turn updates the pet interaction count and mascot state.
-        - 'Leaving the page releases the screen buffer and network session before conflicting with LVGL or Wi-Fi startup; ASR text, replies, and status reach the UI through lock-protected shared caches.'
-      situation: 'The ESP32-C3 has limited internal RAM while audio capture, network streaming, LVGL rendering, and a CJK font must coexist. Button callbacks also cannot block, or capture and the UI degrade together.'
-      title: 'Carrying voice, UI, and pet animation without PSRAM'
-    title: AI Passport ESP32 Pet Badge
+        - Combine vector search with keyword matches for exact terms such as API names. Filter weak matches and check that cited quotes appear in the retrieved text.
+        - Answer “insufficient information” when evidence is weak and show source passages; every answer must cite retrieved evidence instead of presenting general knowledge as knowledge-base content.
+        - The upload responds after validation. Embedding runs in the background, the page polls for progress, and retrieval only uses indexed documents.
+      situation: 'Technical documents can differ by version, use aliases, or contain similar passages. Lexical retrieval can return the wrong context, and general-knowledge completions sound credible while remaining unverifiable.'
+      title: Prevent invented answers when retrieval fails
+    title: KnowledgeOps RAG
+  - githubUrl: 'https://github.com/wml516518/weekend-merge'
+    liveUrl: 'https://weekendmerge.ailoong.net.cn/#demo'
+    stack:
+      - React
+      - TypeScript
+      - DeepSeek Function Calling
+      - Node.js / SQLite
+      - Cloudflare Tunnel
+      - Open-Meteo
+    status: Live
+    summary: 'Two-person to six-person weekend negotiation AI Agent, where members independently fill in preferences; DeepSeek generates three compromise plans through controlled tool calling, and after feedback, only reorders affected segments.'
+    guide: The sample demo lets you compare budgets and trade-offs across three plans. To plan together, create a room and invite members to submit their preferences independently.
+    demoAction: Try the planning demo
+    technicalChallenge:
+      response:
+        - 'Shared Zod schemas validate model output, tool inputs, and candidate plans. Deterministic code recalculates budgets, routes, and member constraints so contract validation prevents invalid plans from reaching the UI.'
+        - 'The orchestrator bounds model turns and tool calls. The Worker persists jobs and events, so refreshes and polling never invoke the Agent twice; interrupted work is marked failed and only its owner can retry.'
+        - 'A clearly labeled rule-planner takes over when the model is unavailable, delivering a constraints-safe baseline without requesting weather data or inventing live information.'
+      situation: 'A model may return an invalid structure, skip a required tool, time out, or fail upstream. Blind retries can duplicate charges, while accepting the output can violate budgets, travel constraints, or member requirements.'
+      title: 'Agent orchestration failure: keep plans deliverable'
+    title: Weekend Merge
   - githubUrl: 'https://github.com/wml516518/requirement-review-agent'
     liveUrl: 'https://requirement-review.onrender.com/'
     stack:
@@ -84,6 +106,8 @@ projects:
       - Render
     status: Open source
     summary: 'A multi-role reviewer for requirement documents that extracts PDF text and flowchart candidates, drafts Mermaid diagrams, and returns structured findings from product, QA, user, or custom roles.'
+    guide: Use a sample PDF without sensitive information. Compare the findings from the product and QA roles.
+    demoAction: Try the reviewer
     technicalChallenge:
       response:
         - 'Detect candidate pages from text density, image blocks, lines, and color regions, then ask a vision model to reconcile screenshots, Mermaid drafts, and page text. Low-confidence findings remain clues rather than conclusions.'
@@ -92,62 +116,6 @@ projects:
       situation: 'Scanned pages, complex tables, and flows spanning pages can be mistaken for plain text. If wrong nodes or missing branches reach the model, the review evaluates a flow that does not exist or omits critical paths.'
       title: 'Flowchart misclassification: keep reviews grounded in the right structure'
     title: Requirement Review Agent
-  - githubUrl: 'https://github.com/wml516518/knowledgeops-rag'
-    liveUrl: /apps/knowledgeops-rag/
-    stack:
-      - React
-      - FastAPI
-      - Supabase pgvector
-      - DashScope Embeddings
-      - DeepSeek
-      - TypeScript
-    status: Open source
-    summary: 'A general-purpose RAG assistant for technical team knowledge bases. Documents are chunked into Supabase pgvector, with relevance filtering, cited evidence, and demo-data fallback.'
-    technicalChallenge:
-      response:
-        - 'Preserve heading hierarchy and context boundaries during chunking, filter weak vector results with a relevance threshold, and match versioned or interface-specific facts against precise sources first.'
-        - Answer “insufficient information” when evidence is weak and show source passages; every answer must cite retrieved evidence instead of presenting general knowledge as knowledge-base content.
-        - 'Build regression cases for version mismatches, synonyms, aliases, and complete misses, then track recall, answer accuracy, and unsupported-answer rate to decide whether chunking or retrieval settings need adjustment.'
-      situation: 'Technical documents can differ by version, use aliases, or contain similar passages. Lexical retrieval can return the wrong context, and general-knowledge completions sound credible while remaining unverifiable.'
-      title: Prevent invented answers when retrieval fails
-    title: KnowledgeOps RAG
-  - githubUrl: 'https://github.com/wml516518/weekend-merge'
-    liveUrl: 'https://weekendmerge.ailoong.net.cn'
-    stack:
-      - React
-      - TypeScript
-      - DeepSeek Function Calling
-      - Node.js / SQLite
-      - Cloudflare Tunnel
-      - Open-Meteo
-    status: Live
-    summary: 'Two-person to six-person weekend negotiation AI Agent, where members independently fill in preferences; DeepSeek generates three compromise plans through controlled tool calling, and after feedback, only reorders affected segments.'
-    technicalChallenge:
-      response:
-        - 'Shared Zod schemas validate model output, tool inputs, and candidate plans. Deterministic code recalculates budgets, routes, and member constraints so contract validation prevents invalid plans from reaching the UI.'
-        - 'The orchestrator bounds model turns and tool calls. The Worker persists jobs and events, so refreshes and polling never invoke the Agent twice; interrupted work is marked failed and only its owner can retry.'
-        - 'A clearly labeled rule-planner takes over when the model is unavailable, delivering a constraints-safe baseline without requesting weather data or inventing live information.'
-      situation: 'A model may return an invalid structure, skip a required tool, time out, or fail upstream. Blind retries can duplicate charges, while accepting the output can violate budgets, travel constraints, or member requirements.'
-      title: 'Agent orchestration failure: keep plans deliverable'
-    title: Weekend Merge
-  - githubUrl: 'https://github.com/wml516518/menglong-build-log'
-    liveUrl: /
-    stack:
-      - React
-      - Vite
-      - TypeScript
-      - Nginx
-      - Cloudflare
-    status: Live
-    summary: A bilingual portfolio front door and public project journal.
-    technicalChallenge:
-      response:
-        - 'Zod validates the homepage and resume, while a source-content hash detects stale translations. CI blocks missing fields, obsolete English, and unsafe URLs.'
-        - 'Every release rebuilds all four site entries from source, then requires tests, a production build, and PR validation before `main` can publish.'
-        - Each package is published to its own versioned directory and activated atomically. A failed check restores the previous release instead of serving a mix of old and new assets.
-      situation: 'A CMS edit may violate the content schema, or English may become stale after Chinese changes. A failed build or upload can also leave pages, posts, and assets from different releases.'
-      title: Keep bilingual content and static releases in sync
-    title: Personal Homepage + Build Log
   - githubUrl: 'https://github.com/wml516518/ai-chat-playground'
     liveUrl: /playground/
     stack:
@@ -157,6 +125,8 @@ projects:
       - Nginx
     status: Live
     summary: A streaming chat interface with prompt presets and a FastAPI backend layer.
+    guide: Pick a prompt preset and watch the reply stream in.
+    demoAction: Open chat playground
     technicalChallenge:
       response:
         - 'The backend keeps model credentials and maps provider failures to stable states. The frontend parses SSE event by event and appends only complete, validated events.'
@@ -165,6 +135,45 @@ projects:
       situation: 'An SSE response can stop mid-answer, while a model request may time out, lack configuration, or emit an unparsable event. Treating partial text as complete, or showing the raw upstream error, leaves users unsure whether to wait or retry.'
       title: Keep streaming chat state trustworthy after interruptions
     title: AI Chat Playground
+  - githubUrl: 'https://github.com/wml516518/menglong-build-log'
+    stack:
+      - React
+      - Vite
+      - TypeScript
+      - Nginx
+      - Cloudflare
+    status: Live
+    summary: A bilingual portfolio front door and public project journal.
+    guide: Switch languages and open the same build log article to see how the bilingual content fits together.
+    technicalChallenge:
+      response:
+        - 'Zod validates the homepage and resume, while a source-content hash detects stale translations. CI blocks missing fields, obsolete English, and unsafe URLs.'
+        - 'Every release rebuilds all four site entries from source, then requires tests, a production build, and PR validation before `main` can publish.'
+        - Each package is published to its own versioned directory and activated atomically. A failed check restores the previous release instead of serving a mix of old and new assets.
+      situation: 'A CMS edit may violate the content schema, or English may become stale after Chinese changes. A failed build or upload can also leave pages, posts, and assets from different releases.'
+      title: Keep bilingual content and static releases in sync
+    title: Personal Homepage + Build Log
+  - status: Hardware prototype
+    stack:
+      - ESP-IDF 5.5.3
+      - ESP32-C3
+      - LVGL
+      - ES8311 / I2S
+      - WebSocket
+      - Python Bridge
+      - Whisper
+      - DeepSeek
+    summary: 'An ESP32-C3 pet badge: a long press enters a voice page, microphone audio streams to a local bridge for ASR, LLM, and TTS, and the pet reacts to conversation state and completed interactions while showing recognized text and replies.'
+    guide: Voice interaction requires the ESP32-C3 device. The technical details cover streaming audio, updating the display, and managing memory.
+    technicalChallenge:
+      response:
+        - 'Non-blocking button events enter the voice page; capture, playback, Wi-Fi, WebSocket, and display updates run through tasks and state machines so slow work never occupies callback threads.'
+        - Audio is captured in 16 kHz / 16-bit / mono chunks and streamed over WebSocket only while the key is held. A completed turn updates the pet interaction count and mascot state.
+        - 'Leaving the page releases the screen buffer and network session before conflicting with LVGL or Wi-Fi startup; ASR text, replies, and status reach the UI through lock-protected shared caches.'
+      situation: 'The ESP32-C3 has limited internal RAM while audio capture, network streaming, LVGL rendering, and a CJK font must coexist. Button callbacks also cannot block, or capture and the UI degrade together.'
+      title: 'Carrying voice, UI, and pet animation without PSRAM'
+    title: AI Passport ESP32 Pet Badge
+
 sections:
   about: About
   allPosts: All posts
