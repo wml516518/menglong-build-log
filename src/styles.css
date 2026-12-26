@@ -400,11 +400,13 @@ body.history-route {
 
 .portfolio-site .project-row {
   display: grid;
-  grid-template-columns: 0.8fr 1.1fr 0.9fr auto;
+  grid-template-columns: minmax(12rem, 0.8fr) minmax(0, 1.65fr);
   grid-template-areas:
-    "title summary stack links"
-    "challenge challenge challenge challenge";
-  gap: 28px;
+    "title description"
+    "stack links"
+    "challenge challenge";
+  align-items: start;
+  gap: 14px 34px;
   border-top: 1px solid #d8d4ca;
   padding: 22px 0;
 }
@@ -418,8 +420,12 @@ body.history-route {
   grid-area: title;
 }
 
+.portfolio-site .project-description {
+  grid-area: description;
+}
+
 .portfolio-site .project-row .project-summary {
-  grid-area: summary;
+  margin: 0;
   color: #3f3b35;
   line-height: 1.55;
 }
@@ -443,8 +449,24 @@ body.history-route {
 .portfolio-site .project-links {
   grid-area: links;
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
-  justify-content: flex-end;
+}
+
+.portfolio-site .project-guide {
+  border-inline-start: 2px solid #8e9c86;
+  color: #3f3b35;
+  font-size: 14px;
+  line-height: 1.55;
+  margin: 12px 0 0;
+  padding-inline-start: 12px;
+}
+
+.portfolio-site .history-feature .project-guide {
+  border-color: #9eaff1;
+  color: #e1e7fb;
+  margin: 0 0 16px;
 }
 
 .portfolio-site .technical-details {
@@ -456,7 +478,7 @@ body.history-route {
 
 .portfolio-site .project-details {
   grid-area: challenge;
-  align-items: flex-end;
+  align-items: flex-start;
 }
 
 .portfolio-site .technical-details-toggle {
@@ -532,10 +554,21 @@ body.history-route {
   color: #1c1a17;
   font-size: 12px;
   font-weight: 700;
-  height: 32px;
-  line-height: 30px;
-  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 6px 10px;
   text-decoration: none;
+}
+
+.portfolio-site .project-links .project-demo-link {
+  background: #263024;
+  color: #fff;
+}
+
+.portfolio-site .project-links a:hover {
+  text-decoration: underline;
 }
 
 .portfolio-site .two-column {
@@ -811,7 +844,7 @@ body.history-route {
   .portfolio-site .project-row {
     grid-template-areas:
       "title"
-      "summary"
+      "description"
       "stack"
       "links"
       "challenge";

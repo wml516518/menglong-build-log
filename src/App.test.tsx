@@ -77,7 +77,7 @@ describe('App', () => {
     render(<App />);
 
     expect(screen.getAllByText('MengLong Wang').length).toBeGreaterThan(0);
-    expect(screen.getByText('Building practical AI tools and full-stack products.')).toBeInTheDocument();
+    expect(screen.getByText('I build AI applications you can test, from in-car voice to knowledge-base Q&A.')).toBeInTheDocument();
     expect(screen.getByText('Shanghai, China')).toBeInTheDocument();
     expect(screen.getByText('Henan Finance University')).toBeInTheDocument();
     expect(screen.getByText('SAIC Mobility Technology Co., Ltd.')).toBeInTheDocument();
@@ -95,7 +95,7 @@ describe('App', () => {
 
     await user.click(screen.getByRole('button', { name: '中' }));
 
-    expect(screen.getByText('构建实用的 AI 工具和全栈产品。')).toBeInTheDocument();
+    expect(screen.getByText('从车载语音到知识库问答，我构建可验证的 AI 应用。')).toBeInTheDocument();
     expect(screen.getByText('中国上海')).toBeInTheDocument();
     expect(screen.getByText('河南财政金融学院')).toBeInTheDocument();
     expect(screen.getByText('上汽海外出行科技有限公司')).toBeInTheDocument();
@@ -114,7 +114,7 @@ describe('App', () => {
 
     const card = screen.getByRole('heading', { level: 3, name: /^Requirement Review Agent/ })
       .closest('article')!;
-    expect(within(card).getByRole('link', { name: 'Live' }))
+    expect(within(card).getByRole('link', { name: language === 'zh' ? '体验需求评审' : 'Try the reviewer' }))
       .toHaveAttribute('href', 'https://requirement-review.onrender.com/');
     expect(within(card).getByRole('link', { name: 'GitHub' }))
       .toHaveAttribute('href', 'https://github.com/wml516518/requirement-review-agent');
@@ -127,7 +127,7 @@ describe('App', () => {
     const projectSection = document.getElementById('projects')!;
     const heading = within(projectSection).getByRole('heading', { level: 3, name: /^KnowledgeOps RAG/ });
     const card = heading.closest('article')!;
-    expect(within(card).getByRole('link', { name: 'Live' }))
+    expect(within(card).getByRole('link', { name: language === 'zh' ? '体验知识库问答' : 'Try knowledge-base Q&A' }))
       .toHaveAttribute('href', '/apps/knowledgeops-rag/');
     expect(within(card).getByRole('link', { name: 'GitHub' }))
       .toHaveAttribute('href', 'https://github.com/wml516518/knowledgeops-rag');
@@ -141,8 +141,8 @@ describe('App', () => {
     expect(screen.getAllByRole('button', { name: /View technical details/ })).toHaveLength(7);
     const projectSection = document.getElementById('projects')!;
     const englishCard = within(projectSection).getByRole('heading', { level: 3, name: 'Weekend Merge' }).closest('article')!;
-    expect(within(englishCard).getByRole('link', { name: 'Live' }))
-      .toHaveAttribute('href', 'https://weekendmerge.ailoong.net.cn');
+    expect(within(englishCard).getByRole('link', { name: 'Try the planning demo' }))
+      .toHaveAttribute('href', 'https://weekendmerge.ailoong.net.cn/#demo');
     expect(within(englishCard).getByRole('link', { name: 'GitHub' }))
       .toHaveAttribute('href', 'https://github.com/wml516518/weekend-merge');
     expect(screen.getByText(
@@ -191,10 +191,9 @@ describe('App', () => {
       level: 3,
       name: 'AI Passport ESP32 Pet Badge'
     }).closest('article')!;
-    expect(within(englishCard).getByText('Introduction / Open source')).toBeInTheDocument();
-    expect(within(englishCard).getByRole('link', { name: 'GitHub' }))
-      .toHaveAttribute('href', 'https://github.com/wml516518/ai-passport');
-    expect(within(englishCard).queryByRole('link', { name: 'Live' })).not.toBeInTheDocument();
+    expect(within(englishCard).getByText('Hardware prototype')).toBeInTheDocument();
+    expect(within(englishCard).queryByRole('link', { name: 'GitHub' })).not.toBeInTheDocument();
+    expect(within(englishCard).queryByRole('link')).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: '中' }));
 
@@ -202,7 +201,7 @@ describe('App', () => {
       level: 3,
       name: 'AI Passport / ESP32 宠物徽章'
     }).closest('article')!;
-    expect(within(chineseCard).getByText('项目介绍 / 源码开源')).toBeInTheDocument();
+    expect(within(chineseCard).getByText('硬件原型')).toBeInTheDocument();
     expect(within(chineseCard).getByText(/长按进入语音页/)).toBeInTheDocument();
     expect(within(chineseCard).queryByRole('link', { name: /Live|在线/ })).not.toBeInTheDocument();
   });

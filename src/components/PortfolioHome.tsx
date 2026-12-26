@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode } from 'react';
+import { ArrowUpRight } from 'lucide-react';
 import type { SiteContent, HomeSectionId } from '../content/schema';
 import type { BuildLogPost } from '../posts';
 import { BuildLogPreview } from './BuildLogPreview';
@@ -28,29 +29,35 @@ export function PortfolioHome({ copy, posts }: { copy: SiteContent; posts: Build
             hideDetailsLabel={copy.sections.hideTechnicalDetails}
           />
           {copy.projects.map((project) => (
-            <article className="project-row" key={project.githubUrl}>
+            <article className="project-row" key={project.githubUrl || project.title}>
               <div className="project-title">
                 <p>{project.status}</p>
                 <h3>{project.title}</h3>
               </div>
-              <p className="project-summary">{project.summary}</p>
+              <div className="project-description">
+                <p className="project-summary">{project.summary}</p>
+                {project.guide && <p className="project-guide">{project.guide}</p>}
+              </div>
               <ul className="project-stack">
                 {project.stack.map((item) => (
                   <li key={item}>{item}</li>
                 ))}
               </ul>
-              <div className="project-links">
-                {project.liveUrl && project.liveUrl !== project.githubUrl ? (
-                  <a href={project.liveUrl} target="_blank" rel="noreferrer">
-                    Live
-                  </a>
-                ) : null}
-                {project.githubUrl ? (
-                  <a href={project.githubUrl} target="_blank" rel="noreferrer">
-                    GitHub
-                  </a>
-                ) : null}
-              </div>
+              {(project.liveUrl || project.githubUrl) && (
+                <div className="project-links">
+                  {project.liveUrl && project.liveUrl !== project.githubUrl ? (
+                    <a className="project-demo-link" href={project.liveUrl} target="_blank" rel="noreferrer">
+                      {project.demoAction || project.title}
+                      <ArrowUpRight size={14} aria-hidden="true" />
+                    </a>
+                  ) : null}
+                  {project.githubUrl ? (
+                    <a href={project.githubUrl} target="_blank" rel="noreferrer">
+                      GitHub
+                    </a>
+                  ) : null}
+                </div>
+              )}
               <TechnicalChallengeDetails
                 challenge={project.technicalChallenge}
                 panelLabel={copy.sections.technicalChallenge}
